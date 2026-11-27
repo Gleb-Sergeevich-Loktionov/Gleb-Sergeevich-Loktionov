@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  readme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 2
+      - name: Verify profile README
+        run: |
+          git diff --check HEAD^ HEAD
+          for heading in '# Gleb Loktionov' '## Selected Open-Source Projects' '## Production & Private Systems' '## Core Stack'; do
+            grep -Fxq "$heading" README.md
+          done
+          test "$(grep -Fc '/actions/workflows/ci.yml/badge.svg?' README.md)" -eq 4
